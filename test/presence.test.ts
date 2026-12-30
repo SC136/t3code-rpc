@@ -147,11 +147,11 @@ test("privacy: nothing but generic text and agent labels reaches Discord", () =>
   assert.doesNotMatch(JSON.stringify(buildActivity(withProject, d2, null)), /SECRET CHAT TITLE/);
 });
 
-test("activity payload uses versioned art URLs and buttons", () => {
+test("activity payload uses art URLs without a query, and buttons", () => {
   const d = new Director().decide({ cfg, app, snapshot: snap([thread(codex, "web")]), usage })!;
   const a = buildActivity(cfg, d, null, 0);
-  assert.equal(a.assets?.large_image, `${cfg.art.baseUrl}/web/codex.gif?v=${cfg.art.version}`);
-  assert.equal(a.assets?.small_image, `${cfg.art.baseUrl}/badges/codex.png?v=${cfg.art.version}`);
+  assert.equal(a.assets?.large_image, `${cfg.art.baseUrl}/web/codex.gif`);
+  assert.equal(a.assets?.small_image, `${cfg.art.baseUrl}/badges/codex.png`);
   assert.equal(a.buttons?.length, 2);
   assert.equal(a.name, "T3 Code");
 });
@@ -163,9 +163,9 @@ test("orbit keys are order independent", () => {
 
 test("mixed-provider orbit falls back to mixed ring art instead of pretending one provider", () => {
   const mixed = orbitFallbackUrl(cfg.art, "claude", ["codex", "grok", "codex"], 3);
-  assert.equal(mixed, `${cfg.art.baseUrl}/orbit/claude-mixed-3.gif?v=${cfg.art.version}`);
+  assert.equal(mixed, `${cfg.art.baseUrl}/orbit/claude-mixed-3.gif`);
   const uniform = orbitFallbackUrl(cfg.art, "claude", ["codex", "codex", "codex"], 3);
-  assert.equal(uniform, `${cfg.art.baseUrl}/orbit/claude-codex-3.gif?v=${cfg.art.version}`);
+  assert.equal(uniform, `${cfg.art.baseUrl}/orbit/claude-codex-3.gif`);
 });
 
 test("single-agent mode surfaces background monitors and commands", () => {

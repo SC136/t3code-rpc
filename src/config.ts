@@ -55,7 +55,7 @@ export interface Config {
   art: {
     /** Public base URL of the assets/art folder. */
     baseUrl: string;
-    /** Cache-buster appended as ?v= (bump when art changes). */
+    /** Folder for rendered rings in the art-cache branch (bump when art changes). */
     version: string;
     /** Render exact orchestration rings on demand and publish them to a GitHub repo you own. */
     dynamic: {

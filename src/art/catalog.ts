@@ -19,11 +19,10 @@ export type OrbitFallbackHelper = CharacterKind | "mixed";
 
 export interface ArtConfig {
   baseUrl: string;
-  version: string;
 }
 
-const join = (base: string, path: string): string => `${base.replace(/\/+$/, "")}/${path}`;
-const versioned = (cfg: ArtConfig, path: string): string => `${join(cfg.baseUrl, path)}?v=${encodeURIComponent(cfg.version)}`;
+// No ?v= cache-buster: lanyard.cnrad.dev loses pictures whose link has a query (cnrad/lanyard-profile-readme#98).
+const artUrl = (cfg: ArtConfig, path: string): string => `${cfg.baseUrl.replace(/\/+$/, "")}/${path}`;
 
 export const activityPath = (scene: Exclude<SceneKind, "orbit">, kind: CharacterKind): string => `${scene}/${kind}.gif`;
 export const orbitFallbackPath = (conductor: CharacterKind, helper: OrbitFallbackHelper, n: number): string =>
@@ -31,19 +30,19 @@ export const orbitFallbackPath = (conductor: CharacterKind, helper: OrbitFallbac
 export const badgePath = (kind: CharacterKind): string => `badges/${kind}.png`;
 
 export const activityUrl = (cfg: ArtConfig, scene: Exclude<SceneKind, "orbit">, kind: CharacterKind): string =>
-  versioned(cfg, activityPath(scene, kind));
+  artUrl(cfg, activityPath(scene, kind));
 /** Closest pre-rendered ring: mixed teams use the mixed fallback; single-provider teams snap to the fallback set. */
 export function orbitFallbackUrl(cfg: ArtConfig, conductor: CharacterKind, orbiters: Orbiter[], count: number): string {
   const c = ORBIT_FALLBACK_CONDUCTORS.includes(conductor) ? conductor : "t3";
   if (count >= 2 && new Set(orbiters).size > 1) {
-    return versioned(cfg, orbitFallbackPath(c, "mixed", count));
+    return artUrl(cfg, orbitFallbackPath(c, "mixed", count));
   }
   const tally = new Map<CharacterKind, number>();
   for (const o of orbiters) if (ORBIT_FALLBACK_HELPERS.includes(o)) tally.set(o, (tally.get(o) ?? 0) + 1);
   const helper = [...tally.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "codex";
-  return versioned(cfg, orbitFallbackPath(c, helper, count));
+  return artUrl(cfg, orbitFallbackPath(c, helper, count));
 }
-export const badgeUrl = (cfg: ArtConfig, kind: CharacterKind): string => versioned(cfg, badgePath(kind));
+export const badgeUrl = (cfg: ArtConfig, kind: CharacterKind): string => artUrl(cfg, badgePath(kind));
 
 /** Canonical, order-independent key for an exact orbit composition. */
 export function orbitKey(conductor: CharacterKind, orbiters: Orbiter[], count: number): string {
